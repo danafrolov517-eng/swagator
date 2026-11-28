@@ -1,0 +1,63 @@
+# Render Blueprint — деплой Свагатора одним сервисом.
+# Как использовать: залей репозиторий на GitHub → render.com → New → Blueprint → укажи репо.
+# Render сам соберёт фронт, подключит базу и запустит API. Дальше получишь один HTTPS-адрес.
+
+services:
+  - type: web
+    name: swagator
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: >-
+      npm ci --include=dev &&
+      npm run build &&
+      cd server &&
+      npm ci --include=dev &&
+      cp prisma/schema.postgres.prisma prisma/schema.prisma &&
+      npx prisma generate
+    startCommand: cd server && npx tsx src/index.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: DATABASE_URL
+        fromDatabase:
+          name: swagator-db
+          property: connectionString
+      - key: STATIC_DIR
+        value: /opt/render/project/src/dist
+      - key: UPLOAD_DIR
+        value: /tmp/uploads
+      - key: ALLOW_DEV_AUTH
+        value: 'false'
+      - key: ALLOW_TEST_PAYMENTS
+        value: 'true'
+      - key: AUTO_APPROVE
+        value: 'true'
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      - key: VK_APP_ID
+        sync: false
+      - key: VK_APP_SECRET
+        sync: false
+      # Фото в S3/R2 (бесплатно: Cloudflare R2 10 ГБ)
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_PUBLIC_BASE
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+
+databases:
+  - name: swagator-db
+    plan: free
+    databaseName: swagator
+    user: swagator
