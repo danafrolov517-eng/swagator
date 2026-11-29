@@ -1,0 +1,79 @@
+════════════════════════════════════════════════════════════════
+  СВАГАТОР — переменные окружения для Render
+  Render → твой сервис → Environment → Add Environment Variable
+  Вставь каждую строку как отдельную переменную.
+════════════════════════════════════════════════════════════════
+
+⚠️  Этот файл содержит секреты. НЕ заливай его в публичный GitHub-репозиторий.
+    Храни только в Render (Environment) и у себя.
+
+──────────────────────────── ТЕЛЕГРАМ ────────────────────────────
+
+TELEGRAM_BOT_TOKEN=9169179674:AAHoQXAbPuQv9ksPUwJEl7pZf3Zt7kvw-Cc
+TELEGRAM_WEBHOOK_SECRET=svagator-2026-secret-change-me
+
+  Бот: @swagatorbot   (проверен, отвечает)
+
+  После сохранения переменных один раз выполни (откроет бота в Telegram
+  с кнопкой на приложение):
+
+  https://api.telegram.org/bot9169179674:AAHoQXAbPuQv9ksPUwJEl7pZf3Zt7kvw-Cc/setMenubutton?menu_button%5Btype%5D=web_app%26menu_button%5Btext%5D=%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8C%20%D0%BB%D1%83%D0%BA%26menu_button%5Bweb_app%5D%5Burl%5D=https%3A%2F%2Fswagator.onrender.com
+
+  Вебхук для платежей Stars (однократно):
+
+  https://api.telegram.org/bot9169179674:AAHoQXAbPuQv9ksPUwJEl7pZf3Zt7kvw-Cc/setWebhook?url=https%3A%2F%2Fswagator.onrender.com%2Fapi%2Fwebhooks%2Ftelegram&secret_token=svagator-2026-secret-change-me
+
+─────────────────────────────── ВК ──────────────────────────────────
+
+VK_APP_ID=54927788
+VK_APP_SECURE_KEY=ljVG0WpLAg3WYAHzRc6X
+VK_APP_SECRET=265af494265af494265af49430251cd5382265a265af4944d50d2dfd9cf9ea83e0f1f82
+
+  Защищённый ключ (ljVG0...) — им VK подписывает launch-параметры,
+  по нему идёт вход в приложение ВК.
+  Сервисный ключ (265af4...) — резервный, сервер перебирает оба ключа.
+
+  В настройках приложения (vk.com/apps → твоё приложение → Настройки):
+    • URL приложения:  https://swagator.onrender.com
+    • Статус: «Открыто»
+    • Домен swagator.onrender.com должен быть в списке разрешённых
+
+────────────────────────── Yandex Object Storage ──────────────────────
+
+S3_BUCKET=ИМЯ_ТВОЕГО_БАКЕТА
+S3_REGION=ru-central1
+S3_ENDPOINT=https://storage.yandexcloud.net
+S3_PUBLIC_BASE=https://ИМЯ_ТВОЕГО_БАКЕТА.storage.yandexcloud.net
+S3_ACCESS_KEY=статический_ключ_доступа
+S3_SECRET_KEY=секретный_ключ
+
+  ⚠️ Три обязательных условия, иначе фото не поедут:
+     1) регион подписи — ru-central1 (не auto);
+     2) бакет публичный: ACL → «Все пользователи → Чтение»
+        (иначе картинки отдают 403);
+     3) ключи — СТАТИЧЕСКИЕ от сервисного аккаунта с ролью storage.editor.
+  ⭐ Нужна ли карта: для Object Storage — нет, оплата только когда выйдешь
+     за бесплатный лимит (первые 5 ГБ и запросы бесплатны). Если Yandex
+     требует привязку карты для активации billing — это делается один раз
+     в консоли, можно с виртуальной карты.
+
+──────────────────────────── ПРОЧЕЕ ───────────────────────────────
+
+ALLOW_DEV_AUTH=false          # демо-переключатель пользователей — выключить
+ALLOW_TEST_PAYMENTS=false     # реальные платежи вместо тестовых
+AUTO_APPROVE=true             # фото проходят без ручной модерации
+NODE_VERSION=22
+
+DATABASE_URL=                  # Render подставит сам (своя БД) или вставь
+                               # строку от Neon:
+                               # postgresql://user:pass@ep-xxx-pooler.region.aws.neon.tech/swagator?sslmode=require
+PUBLIC_URL=https://swagator.onrender.com
+UPLOAD_DIR=/tmp/uploads
+STATIC_DIR=/opt/render/project/src/dist
+
+════════════════════════════════════════════════════════════════
+  Проверка после настройки — открой в браузере:
+      https://swagator.onrender.com/api/diagnostics
+  Должно быть: botToken true, appId true, secret true, secureKey true,
+  storage.accessKey true, storage.region "ru-central1".
+════════════════════════════════════════════════════════════════
