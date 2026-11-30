@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#08080B" />
+    <title>СВАГАТОР — оценивай лук</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!--
+      VK Bridge. Обязателен для VK Mini App.
+      Событие VKWebAppInit обязано уйти в течение 30 секунд после старта,
+      иначе ВК считает приложение незапущенным (белый экран).
+    -->
+    <script src="https://vk.com/js/api/vkbridge.js"></script>
+    <script>
+      ;(function () {
+        var sent = false
+        function init() {
+          if (sent) return
+          try {
+            if (window.vkBridge && window.vkBridge.send) {
+              window.vkBridge.send('VKWebAppInit', {})
+              sent = true
+            }
+          } catch (e) {}
+        }
+        if (document.readyState === 'complete') init()
+        else window.addEventListener('load', init)
+        // страховка: мост мог загрузиться позже
+        var tries = 0
+        var timer = setInterval(function () {
+          init()
+          if (sent || ++tries > 20) clearInterval(timer)
+        }, 250)
+      })()
+    </script>
+
+    <!--
+      Telegram SDK грузится только внутри Telegram (иначе в ВК он лишний и шумит в консоли).
+      Определяем по фрагменту #tgWebAppData.
+    -->
+    <script>
+      ;(function () {
+        var h = window.location.hash || ''
+        var s = window.location.search || ''
+        if (h.indexOf('tgWebAppData') === -1 && s.indexOf('tgWebAppData') === -1) return
+        var t = document.createElement('script')
+        t.src = 'https://telegram.org/js/telegram-web-app.js'
+        t.onload = function () {
+          window.dispatchEvent(new CustomEvent('tg-sdk-ready'))
+        }
+        document.head.appendChild(t)
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
